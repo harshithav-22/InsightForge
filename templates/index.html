@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>InsightForge | Home</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">Insight<span>Forge</span></div>
+    <div class="nav-label">AI CUSTOMER REVIEW INTELLIGENCE</div>
+</header>
+
+<section class="hero">
+
+    <p class="eyebrow">INTELLIGENCE BEGINS WITH FEEDBACK</p>
+
+    <h1>Understand Your Customers.<br>
+        <span>Discover What Matters.</span>
+    </h1>
+
+    <p class="hero-text">
+        InsightForge transforms customer reviews into meaningful insights.
+        Discover complaint patterns, identify recurring issues,
+        and uncover what your customers truly think.
+    </p>
+
+</section>
+
+<main class="container">
+
+    {% if error %}
+    <div class="alert">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <section class="card">
+
+        <div class="section-heading">
+
+            <span class="step">01</span>
+
+            <div>
+                <h2>Start Your Analysis</h2>
+                <p>Upload your customer review dataset</p>
+            </div>
+
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <label class="upload-box">
+
+                <div class="upload-icon">↑</div>
+
+                <h3>Select Your Dataset</h3>
+
+                <p>CSV or Excel files supported</p>
+
+                <input
+                    type="file"
+                    name="file"
+                    accept=".csv,.xlsx,.xls"
+                    required
+                >
+
+            </label>
+
+            <button type="submit" class="primary-btn">
+                Upload Dataset & Continue →
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <p>Review Intelligence</p>
+            <h3>NLP Powered</h3>
+        </div>
+
+        <div class="stat-card">
+            <p>Theme Discovery</p>
+            <h3>AI Clustering</h3>
+        </div>
+
+        <div class="stat-card">
+            <p>Customer Insights</p>
+            <h3>Data Driven</h3>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>InsightForge © 2026 | AI-Powered Customer Review Intelligence</p>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

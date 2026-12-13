@@ -1,0 +1,9 @@
+flask
+pandas
+numpy
+scikit-learn
+nltk
+plotly
+openpyxl
+gunicorn
+vaderSentiment

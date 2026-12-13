@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Configure Analysis | InsightForge</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">Insight<span>Forge</span></div>
+    <div class="nav-label">REVIEW ANALYSIS CONFIGURATION</div>
+</header>
+
+<section class="hero">
+    <p class="eyebrow">DATASET READY</p>
+
+    <h1>Configure Your<br><span>Analysis.</span></h1>
+
+    <p class="hero-text">
+        Select your review columns and customize the analysis
+        to uncover meaningful customer insights.
+    </p>
+</section>
+
+<main class="container">
+
+    <section class="card">
+
+        <div class="section-heading">
+            <span class="step">01</span>
+            <div>
+                <h2>Dataset Information</h2>
+                <p>Your uploaded file is ready for analysis</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <p>Uploaded Dataset</p>
+            <h3>{{ dataset_name }}</h3>
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <div class="section-heading">
+            <span class="step">02</span>
+            <div>
+                <h2>Analysis Configuration</h2>
+                <p>Choose the columns and analysis parameters</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('configure') }}">
+
+            <label>Review Text Column</label>
+
+            <select name="text_column" required>
+
+                {% for col in columns %}
+
+                <option value="{{ col }}"
+                    {% if col == detected_text %}selected{% endif %}>
+                    {{ col }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <label>Rating Column</label>
+
+            <select name="rating_column">
+
+                <option value="">No rating column</option>
+
+                {% for col in columns %}
+
+                <option value="{{ col }}"
+                    {% if col == detected_rating %}selected{% endif %}>
+                    {{ col }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <div class="grid">
+
+                <div>
+                    <label>Minimum Rating</label>
+                    <input type="number"
+                           name="min_rating"
+                           step="0.1"
+                           placeholder="Optional">
+                </div>
+
+                <div>
+                    <label>Maximum Rating</label>
+                    <input type="number"
+                           name="max_rating"
+                           step="0.1"
+                           placeholder="Optional">
+                </div>
+
+            </div>
+
+            <label>Number of Complaint Themes</label>
+
+            <input type="number"
+                   name="number_of_clusters"
+                   min="2"
+                   max="15"
+                   value="5"
+                   required>
+
+            <button type="submit" class="primary-btn">
+                Generate Analysis Dashboard →
+            </button>
+
+        </form>
+
+    </section>
+
+    <a href="{{ url_for('index') }}" class="download-btn">
+        ← Back to Upload
+    </a>
+
+</main>
+
+<footer>
+    <p>InsightForge © 2026 | Customer Review Intelligence</p>
+</footer>
+
+</body>
+</html>

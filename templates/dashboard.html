@@ -1,0 +1,724 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>InsightForge | Analytics Dashboard</title>
+
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #080B16;
+            color: #E5E7EB;
+            font-family: 'Inter', sans-serif;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .brand {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #A78BFA, #22D3EE);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #9CA3AF;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .header-btn {
+            background: #171C30;
+            border: 1px solid #303750;
+            padding: 12px 20px;
+            border-radius: 12px;
+            color: #E5E7EB;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .header-btn:hover {
+            border-color: #8B5CF6;
+            transform: translateY(-2px);
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 35px 0 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, #171C30, #101525);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid #252D45;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #6366F1;
+        }
+
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 130px;
+            height: 130px;
+            background: rgba(139, 92, 246, 0.12);
+            border-radius: 50%;
+            filter: blur(25px);
+        }
+
+        .stat-label {
+            color: #9CA3AF;
+            font-size: 13px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            position: relative;
+            overflow-wrap: anywhere;
+        }
+
+        .positive {
+            color: #34D399;
+        }
+
+        .negative {
+            color: #FB7185;
+        }
+
+        .neutral {
+            color: #A78BFA;
+        }
+
+        .cyan {
+            color: #22D3EE;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        .chart-card {
+            background: #111729;
+            border: 1px solid #252D45;
+            border-radius: 20px;
+            padding: 25px;
+            min-width: 0;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .chart-container {
+            width: 100%;
+            min-height: 300px;
+        }
+
+        .table-card {
+            background: #111729;
+            border: 1px solid #252D45;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 750px;
+        }
+
+        th {
+            text-align: left;
+            color: #A78BFA;
+            font-size: 13px;
+            padding: 15px;
+            border-bottom: 1px solid #303750;
+            vertical-align: top;
+        }
+
+        td {
+            padding: 15px;
+            color: #D1D5DB;
+            font-size: 13px;
+            border-bottom: 1px solid #20283D;
+            vertical-align: top;
+        }
+
+        tr:hover {
+            background: #171F35;
+        }
+
+        .terms-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-width: 250px;
+        }
+
+        .term-tag {
+            background: rgba(139, 92, 246, 0.15);
+            color: #A78BFA;
+            padding: 5px 9px;
+            border-radius: 7px;
+            font-size: 11px;
+            border: 1px solid rgba(139, 92, 246, 0.25);
+        }
+
+        .examples-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 260px;
+            max-width: 430px;
+        }
+
+        .example-card {
+            background: #0B1020;
+            border: 1px solid #252D45;
+            padding: 14px;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+
+        .example-card:hover {
+            border-color: #8B5CF6;
+            background: #12182A;
+        }
+
+        .review-preview,
+        .review-full {
+            font-size: 12px;
+            line-height: 1.7;
+            color: #CBD5E1;
+            overflow-wrap: anywhere;
+            white-space: normal;
+        }
+
+        .read-more-btn {
+            margin-top: 10px;
+            background: transparent;
+            border: none;
+            color: #A78BFA;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .read-more-btn:hover {
+            color: #22D3EE;
+        }
+
+        .review-card {
+            background: #111729;
+            border: 1px solid #252D45;
+            padding: 20px;
+            border-radius: 16px;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+
+        .review-card:hover {
+            border-color: #FB7185;
+        }
+
+        .review-score {
+            color: #FB7185;
+            font-size: 13px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .review-text {
+            color: #D1D5DB;
+            font-size: 14px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .download-grid {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .download-btn {
+            padding: 13px 20px;
+            background: linear-gradient(90deg, #7C3AED, #4F46E5);
+            border-radius: 12px;
+            text-decoration: none;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.25);
+        }
+
+        .error-box {
+            background: #351723;
+            border: 1px solid #FB7185;
+            color: #FDA4AF;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .empty-box {
+            color: #9CA3AF;
+            padding: 25px 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #6B7280;
+            font-size: 12px;
+            padding: 40px 0 10px;
+        }
+
+        @media (max-width: 1000px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .brand {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <div>
+            <div class="brand">InsightForge</div>
+            <div class="subtitle">
+                Intelligent Customer Feedback Analytics
+            </div>
+        </div>
+
+        <a href="/" class="header-btn">
+            + New Analysis
+        </a>
+    </header>
+
+    {% if error %}
+
+        <div class="error-box">
+            <strong>Analysis Error</strong>
+            <p style="margin-top: 10px;">{{ error }}</p>
+        </div>
+
+    {% else %}
+
+    <!-- OVERVIEW -->
+
+    <h2 class="section-title">Overview</h2>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-label">Total Reviews Analyzed</div>
+            <div class="stat-value cyan">
+                {{ total_reviews }}
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Positive Sentiment</div>
+            <div class="stat-value positive">
+                {{ positive_percentage }}%
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Negative Sentiment</div>
+            <div class="stat-value negative">
+                {{ negative_percentage }}%
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Neutral Sentiment</div>
+            <div class="stat-value neutral">
+                {{ neutral_percentage }}%
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SENTIMENT INTELLIGENCE -->
+
+    <h2 class="section-title">Sentiment Intelligence</h2>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-label">Average Sentiment Score</div>
+            <div class="stat-value cyan">
+                {{ results.average_sentiment | default(0) | round(3) }}
+            </div>
+            <p class="subtitle">
+                VADER compound score from -1 to +1
+            </p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Feedback Themes Discovered</div>
+            <div class="stat-value neutral">
+                {{ results.number_of_clusters | default(0) }}
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Theme Quality Score</div>
+            <div class="stat-value cyan">
+                {% if results.silhouette_score is not none %}
+                    {{ results.silhouette_score | round(3) }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+            <p class="subtitle">
+                Silhouette score for theme clustering
+            </p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Negative Reviews Identified</div>
+            <div class="stat-value negative">
+                {{ negative_count }}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CHARTS -->
+
+    <div class="card-grid">
+
+        <div class="chart-card">
+            <div class="chart-title">
+                Sentiment Distribution
+            </div>
+
+            <div class="chart-container">
+                {% if sentiment_chart_html %}
+                    {{ sentiment_chart_html | safe }}
+                {% else %}
+                    <div class="empty-box">
+                        Sentiment chart unavailable.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">
+                Customer Feedback Themes
+            </div>
+
+            <div class="chart-container">
+                {% if theme_chart_html %}
+                    {{ theme_chart_html | safe }}
+                {% else %}
+                    <div class="empty-box">
+                        No feedback theme chart available.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">
+                Common Customer Phrases
+            </div>
+
+            <div class="chart-container">
+                {% if bigram_chart_html %}
+                    {{ bigram_chart_html | safe }}
+                {% else %}
+                    <div class="empty-box">
+                        No common customer phrases available.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DISCOVERED THEMES -->
+
+    <div class="table-card">
+
+        <div class="chart-title">
+            Discovered Feedback Themes
+        </div>
+
+        {% if results.summary %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Cluster</th>
+                    <th>Review Count</th>
+                    <th>Percentage</th>
+                    <th>Top Terms</th>
+                    <th>Review Examples</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in results.summary %}
+
+                <tr>
+
+                    <td>{{ row.cluster }}</td>
+
+                    <td>{{ row.review_count }}</td>
+
+                    <td>{{ row.percentage }}%</td>
+
+                    <td>
+                        <div class="terms-container">
+
+                            {% for term in row.top_terms %}
+
+                            <span class="term-tag">
+                                {{ term }}
+                            </span>
+
+                            {% endfor %}
+
+                        </div>
+                    </td>
+
+                    <td>
+
+                        <div class="examples-container">
+
+                            {% for example in row.examples %}
+
+                            <div class="example-card">
+
+                                <div class="review-preview">
+                                    {{ example[:180] }}{% if example|length > 180 %}...{% endif %}
+                                </div>
+
+                                {% if example|length > 180 %}
+
+                                <div class="review-full" style="display:none;">
+                                    {{ example }}
+                                </div>
+
+                                <button class="read-more-btn"
+                                        onclick="toggleReview(this)">
+                                    Read More
+                                </button>
+
+                                {% endif %}
+
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <p class="empty-box">
+            No feedback themes available.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- NEGATIVE CUSTOMER FEEDBACK -->
+
+    <h2 class="section-title">
+        Negative Customer Feedback
+    </h2>
+
+    <p class="subtitle">
+        Reviews classified as negative by the sentiment analysis model.
+        These can help identify customer pain points.
+    </p>
+
+    {% if negative_reviews %}
+
+        {% for review in negative_reviews %}
+
+        <div class="review-card">
+
+            <div class="review-score">
+                Sentiment Score: {{ review.sentiment_score }}
+            </div>
+
+            <div class="review-text">
+                {{ review.get(summary_text_column, "Review text unavailable") }}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="review-card">
+            <p class="positive">
+                No negative reviews were identified in this dataset.
+            </p>
+        </div>
+
+    {% endif %}
+
+    <!-- REPORT DOWNLOADS -->
+
+    <h2 class="section-title">
+        Export Your Reports
+    </h2>
+
+    <div class="download-grid">
+
+        <a href="{{ url_for('download', filename=reviews_report) }}"
+           class="download-btn">
+            Download Analyzed Reviews
+        </a>
+
+        <a href="{{ url_for('download', filename=themes_report) }}"
+           class="download-btn">
+            Download Theme Report
+        </a>
+
+        <a href="{{ url_for('download', filename=sentiment_report) }}"
+           class="download-btn">
+            Download Sentiment Report
+        </a>
+
+    </div>
+
+    {% endif %}
+
+    <div class="footer">
+        InsightForge | AI-Powered Review Intelligence
+    </div>
+
+</div>
+
+<script>
+function toggleReview(button) {
+
+    const card = button.closest(".example-card");
+
+    const preview = card.querySelector(".review-preview");
+
+    const full = card.querySelector(".review-full");
+
+    if (full.style.display === "none") {
+
+        full.style.display = "block";
+        preview.style.display = "none";
+
+        button.textContent = "Read Less";
+
+    } else {
+
+        full.style.display = "none";
+        preview.style.display = "block";
+
+        button.textContent = "Read More";
+    }
+}
+</script>
+
+</body>
+</html>
+```
